@@ -20,8 +20,11 @@ The camera needs an https address, which GitHub Pages provides. Opening `index.h
 
 - `index.html`: the game
 - `story.js`: all story dialogue, easy to edit (a changed line needs a new recording, otherwise the old one still plays)
-- `voice/`, `voice.js`: character voices, computer-generated with [Kokoro-82M v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) (Apache License 2.0)
-- `art/`: images rendered in Blender
+- `voice/`, `voice.js`: character voices, computer-generated with [ZipVoice](https://github.com/k2-fsa/ZipVoice) from synthetic [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) reference voices, not from recordings of real people
+- `world/`: 3D scenes and characters modelled in Blender, with Cycles lighting baked into the textures
+- `world3d.js`: real-time 3D (walking, camera, expressions)
+- `three.js`: [three.js](https://threejs.org) r180, MIT License
+- `art/`: images rendered in Blender, also used when a phone cannot show 3D
 - `music.mp3`: original theme tune made for this game
 - `cards.pdf`: printable scan cards
 - `jsqr.js`: [jsQR](https://github.com/cozmo/jsQR) 1.4.0, Apache License 2.0 (see `LICENSE-jsQR.txt`)

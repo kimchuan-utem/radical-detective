@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="art/dot.webp">
 <title>偏旁侦探社小游戏</title>
-<meta name="description" content="手机上玩的小学华文偏旁故事游戏，共两个故事，各三章：《冻住的池塘》和《乱套的祝福节》。学生跟着小水点侦探听故事，用摄像头扫描教室里的偏旁卡，转动 3D 场景找回丢失的“点”，再拍下自己写的字来检查。每个角色都有中文配音，首页有主题音乐。练习 氵和冫、礻和衤。画面是 Blender 渲染的玩具风立体场景。A Chinese radical story adventure game using the phone camera.">
+<meta name="description" content="手机上玩的小学华文偏旁故事游戏，共两个故事，各三章：《冻住的池塘》和《乱套的祝福节》。学生跟着小水点侦探听故事，用摄像头扫描教室里的偏旁卡，带着小侦探在实时 3D 场景里走动，找回丢失的“点”，再拍下自己写的字来检查。每个角色都有中文配音，首页有主题音乐。练习 氵和冫、礻和衤。画面是 Blender 渲染的玩具风立体场景。A Chinese radical story adventure game using the phone camera.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;800&family=ZCOOL+KuaiLe&display=swap">
 <style>
@@ -27,12 +27,13 @@ button:active,.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #18223838
 
 <style>
 #home{max-width:none;padding:0;overflow:hidden}
-#home{background:#dcd4c7}#home>img{position:absolute;inset:0 0 auto;width:100%;height:calc(100% - 290px);object-fit:cover;object-position:50% 100%}
+#home{background:#dcd4c7}#home>img,#home>#g3home{position:absolute;inset:0 0 auto;width:100%;height:calc(100% - 290px);object-fit:cover;object-position:50% 100%}
 #home>div{position:relative;width:100%;max-width:520px;margin:0 auto;padding:22px 18px 20px;height:100%;display:flex;flex-direction:column}
 #home h1{color:#fff;font-size:clamp(42px,13vw,60px);text-align:center}
 #home h1+p{color:#fff;text-align:center;margin-top:6px}
 @media(min-width:560px){#home{max-width:460px}}
-#home>img{transition:height .6s cubic-bezier(.3,1.3,.5,1)}
+#home>img,#home>#g3home{transition:height .6s cubic-bezier(.3,1.3,.5,1)}
+.gl{display:block;width:100%;height:100%;touch-action:none}#home.live{background:#f1eec2}#home.live>img{visibility:hidden}#home>#g3home{position:absolute;inset:0 0 auto;max-width:none;padding:0;margin:0;display:block;overflow:hidden}
 #mus{position:absolute;left:12px;top:12px;width:44px;min-height:44px;padding:0;border-radius:50%;background:#0f6a6d;color:#fff;box-shadow:none}
 #mus[aria-pressed=false]{opacity:.65}#mus[aria-pressed=true] .off{display:none}
 #enter{margin:auto 0 26px;min-height:72px;font-size:26px;border-radius:26px;animation:beat .8s infinite alternate ease-in-out}@keyframes beat{to{transform:scale(1.045)}}
@@ -49,10 +50,11 @@ fieldset input:checked+span{background:#bfe6e2;box-shadow:inset 0 0 0 3px #0f6a6
 #chs{display:grid;gap:9px}#chs button{justify-content:space-between;min-height:52px;padding:6px 16px;background:#e9e4d6;box-shadow:0 4px 0 #18223826;text-align:left}
 #chs button.nxt{background:var(--gold)}#chs small{font-weight:500;font-size:14px;flex:none}
 #sheet .plain{min-height:36px;padding:0;font-size:15px}
-@media(max-height:720px){#home>img{height:calc(100% - 235px)}#home h1{font-size:40px}#home h1+p{display:none}#sheet{gap:8px;padding:12px}#chs button{min-height:46px}}
-#home.shut>img{height:calc(100% - 110px)}#home.shut h1+p{display:block}
+@media(max-height:720px){#home>img,#home>#g3home{height:calc(100% - 235px)}#home h1{font-size:40px}#home h1+p{display:none}#sheet{gap:8px;padding:12px}#chs button{min-height:46px}}
+#home.shut>img,#home.shut #g3home{height:calc(100% - 110px)}#home.shut h1+p{display:block}
 </style>
 <main id="home" class="view shut">
+  <div id="g3home" aria-hidden="true"></div>
   <img src="art/cover.webp" alt="3D 教室里，戴帽子的黄色小水点侦探举着放大镜">
   <div>
     <button id="mus" aria-label="音乐" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.3" cy="18" r="3" fill="currentColor"/><circle cx="17.3" cy="16" r="3" fill="currentColor"/><path class="off" d="M3 3l18 18" stroke="#ffc524" stroke-width="3" stroke-linecap="round"/></svg></button>
@@ -130,6 +132,8 @@ fieldset input:checked+span{background:#bfe6e2;box-shadow:inset 0 0 0 3px #0f6a6
 #stage{flex:1;position:relative;min-height:0;overflow:hidden}
 #world{position:absolute;left:50%;top:0;width:min(118%,62vh);transform:translateX(-50%)}
 .two3{position:relative}.two3 .spr+.spr{position:absolute;inset:0}.bad{transition:opacity 1.6s}
+#g3stage{position:absolute;inset:0}#stage.live #world,#stage.live #cast{display:none}
+#turn.live{width:100%;height:min(58vh,470px);margin-top:-6px;cursor:pointer;border-radius:0}#turn.live .two3{display:none}#turnbtn{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;pointer-events:none}#turn #turnbtn button{position:static;margin:0;width:52px;min-height:52px;height:52px;pointer-events:auto;background:#ffffffa8;color:#182238}
 #stage.low #world{top:96px}
 .album.tri{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.album.tri{justify-content:center}.tri figure{padding:6px;font-size:14px;line-height:1.35}.tri .model{border-radius:10px}
 #cast{position:absolute;inset:auto 4px -8px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
@@ -149,7 +153,7 @@ fieldset input:checked+span{background:#bfe6e2;box-shadow:inset 0 0 0 3px #0f6a6
 </style>
 <section id="talk" class="view" hidden>
   <header><div class="pips" role="img" aria-label="进度"></div><button class="snd">声音：开</button><button id="skip">跳过</button><button id="home2">首页</button></header>
-  <div id="stage"><div id="world"></div><div id="sign"></div><div id="ttl"></div><div id="cast"></div></div>
+  <div id="stage"><div id="g3stage" aria-hidden="true"></div><div id="world"></div><div id="sign"></div><div id="ttl"></div><div id="cast"></div></div>
   <div id="talkbox"><button id="box" aria-live="polite"></button><button class="again" aria-label="再听一遍"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>再听</button></div>
 </section>
 
@@ -175,6 +179,8 @@ fieldset input:checked+span{background:#bfe6e2;box-shadow:inset 0 0 0 3px #0f6a6
 <script src="jsqr.js"></script>
 <script src="story.js"></script>
 <script src="voice.js"></script>
+<script src="three.js"></script>
+<script src="world3d.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), show=(e,v)=>e.hidden=!v;
@@ -203,6 +209,7 @@ const find=q=>CH.find(x=>x.c===q);
 const cur=()=>find(!inStory()?st.q[st.i]:st.v==='quiz'?st.q[st.i]:step()[0]==='case'?step()[1]:st.pick);
 const line=()=>inStory()&&step()[0]==='case'?step()[3]:cur().line, full=()=>line().replace('□',cur().c);
 
+const G=()=>window.W3?.ok?W3:null;
 let ac;const AC=()=>{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{});return ac};
 // 首页音乐：前后各留一秒，只循环中间一段，接口听不出来
 const LOOP=32.54238;let music=true,opened=false,mbuf=null,mn=null,mg=null;try{music=localStorage.getItem('ppztk-music')!=='0'}catch(e){}
@@ -215,7 +222,7 @@ async function tune(){if(!wantMusic()){level();if(mn){const n=mn;mn=null;n.stop(
 function beep(...f){try{AC();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch(e){}}
 // 角色配音：一个播放器反复用，iPhone 才能在扫卡之后继续出声
 const pl=new Audio();let last='';pl.preload='auto';
-const talking=on=>{document.body.classList.toggle('talking',on);level()};
+const talking=on=>{document.body.classList.toggle('talking',on);level();G()?.talking(on)};
 pl.onplaying=()=>talking(true);pl.onended=pl.onpause=pl.onerror=()=>talking(false);
 function hush(){pl.pause();talking(false)}
 function say(k,force){last=k;const f=window.VOICE?.[k];if(!f||!(voice||force))return hush();pl.src=`voice/${f}.mp3`;pl.play().catch(()=>talking(false))}
@@ -229,7 +236,7 @@ function start(g){const p=GR[g].map(s=>mix(CH.filter(c=>c.s===s)).slice(0,2));st
 function next(){if(inStory()){const s=step();if(s[0]==='case')st.lv[find(s[1]).s]=s[4];st.p++;return route()}
  st.i++;st.got=[];st.v=st.i<st.q.length?'case':'end';draw()}
 // 故事
-function tellStory(g,k){const c=STORY[g].ch[k];st={v:'talk',g,k,p:0,lv:{...c.lv},miss:{},got:[],seen:[]};photos={};GR[g].forEach(s=>{new Image().src=`art/${s}_b.webp`;new Image().src=`art/${s}.webp`});route()}
+function tellStory(g,k){const c=STORY[g].ch[k];st={v:'talk',g,k,p:0,lv:{...c.lv},miss:{},got:[],seen:[]};photos={};GR[g].forEach(s=>G()?W3.preload(s):(new Image().src=`art/${s}_b.webp`));if(G())(g==='A'?['frog','snow']:['lamp','btn']).forEach(W3.preChar);route()}
 function route(){const s=step(),t=s[0];st.got=[];
  if(t==='case')st.v='case';
  else if(t==='quiz'){st.v='quiz';st.q=mix([...s[1]]);st.i=0}
@@ -238,11 +245,12 @@ function route(){const s=step(),t=s[0];st.got=[];
  else st.v='talk';draw()}
 function talk(){const s=step(),t=s[0],who=t==='say'?s[1]:'dian',txt=t==='title'?'':t==='say'?s[2]:s[3],sc=t==='say'?s[3]:t==='title'?s[3]:s[4],S=ST();
  document.body.style.background=SC[sc].bg;
- const lv=st.lv[sc],w=$('world');if(w.dataset.s!==sc+st.k+st.g){w.dataset.s=sc+st.k+st.g;w.innerHTML=duo(sc,lv)}else w.querySelector('.bad').style.opacity=lv;
- $('stage').className=sc==='bless'&&t!=='say'?'low':'';
+ const lv=st.lv[sc],flat=()=>{const w=$('world');$('stage').classList.remove('live');if(w.dataset.s!==sc+st.k+st.g){w.dataset.s=sc+st.k+st.g;w.innerHTML=duo(sc,lv)}else w.querySelector('.bad').style.opacity=lv};
+ $('stage').classList.toggle('low',sc==='bless'&&t!=='say');
  $('sign').innerHTML=t==='sign'?`<span>${s[1]}</span><svg viewBox="0 0 44 30" aria-label="变成"><path d="M2 15h34M25 4l12 11-12 11" fill="none" stroke="#182238" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${s[2]}</span>`:'';
  $('ttl').innerHTML=t==='title'?`<p>${STORY[st.g].name} ${s[1]}</p><h2>${s[2]}</h2>`:'';
  let npc=null;for(let j=st.p;j>=0;j--){const x=S[j];if(x[0]==='say'&&x[3]!==sc)break;if(x[0]==='say'&&x[1]!=='dian'){npc=x[1];break}if(x[0]==='case'&&x[2]!=='dian'&&find(x[1]).s===sc){npc=x[2];break}}
+ if(G()){const p=st.p;W3.goTalk($('g3stage'),{sc,lv,npc,speaker:who,sign:t!=='say'}).then(ok=>{if(ok){$('stage').classList.add('live');W3.talking(document.body.classList.contains('talking'))}}).catch(()=>{if(st.p===p&&st.v==='talk')flat()})}else flat();
  const im=(k,on)=>`<img class="${on?'on':''}" src="art/${WHO[k][1]}.webp" alt="${WHO[k][0]}">`;
  $('cast').innerHTML=im('dian',who==='dian')+(npc?im(npc,who===npc):'');
  $('box').innerHTML=t==='title'?`<b>这一章的字</b>${STORY[st.g].ch[st.k].words}<i>开始</i>`:`<b>${WHO[who][0]}</b>${txt}<i>点一下，继续</i>`;
@@ -264,8 +272,8 @@ const V={
   foot(['用相机扫偏旁卡',()=>openCam('scan')])},
  hunt(){const c=cur(),s=SC[c.s];document.body.style.background=s.bg;
   $('body').innerHTML=`<div id="slots" aria-label="找到的点"><span>${s.r}</span>${'<i></i>'.repeat(s.n)}</div><div id="turn" tabindex="0" role="application" aria-label="立体场景，左右拖动可以转动">${duo(c.s,inStory()?st.lv[c.s]:null)}</div>`;
-  tell(`找对了！${s.r}${s.rule}，点就藏在${s.name}里。用手指左右转动，找到就点它。`,true,null,'h-'+c.s);
-  foot();turn(c,s)},
+  tell(`找对了！${s.r}${s.rule}，点就藏在${s.name}里。${G()?'点一点地面，我就走过去。左右拖动，看看后面！':'用手指左右转动，找到就点它。'}`,true,null,'h-'+c.s);
+  foot();G()?walk(c,s):turn(c,s)},
  write(){const c=cur(),s=SC[c.s];document.body.style.background=s.bg;
   if(inStory()&&step()[0]==='proof')tell(step()[1],false,'er1','proof');else tell(`现在凭记忆，在纸上写“${c.w.replace('_','＿')}”里缺的那个字。写大一点，再拍下证据。`,false,null,'write');
   $('body').innerHTML=`<div class="case"><div class="w">${[...c.w].map(x=>x==='_'?`<span class="c"><small>${c.py}</small><b><i style="width:58px">?</i></b></span>`:`<span>${x}</span>`).join('')}</div><p>${line().replace('□','（　）')}</p></div>`;
@@ -297,12 +305,14 @@ const V={
 };
 const album=a=>a.map(q=>`<figure><div class="tian model">${photos[q]?`<img src="${photos[q]}" alt="你写的${q}">`:`<b>${q}</b>`}</div><figcaption>${q}：和${SC[find(q).s].about}有关</figcaption></figure>`).join('');
 function draw(){save();if(stopTurn){stopTurn();stopTurn=null}
- $('home').classList.toggle('shut',!opened);tune();
+ $('home').classList.toggle('shut',!opened);tune();if(G()&&!['home','talk','hunt'].includes(st.v))W3.stop();if(st.v==='home')house();
  const home=st.v==='home',tk=st.v==='talk';show($('home'),home);show($('talk'),tk);show($('play'),!home&&!tk);$('body').style.justifyContent='';
  if(home){document.body.style.background='';$(st.g==='B'?'gB':'gA').checked=true;return chapters()}
  const A=inStory()?ST().map((s,i)=>['case','quiz','proof'].includes(s[0])?i:-1).filter(i=>i>=0):st.q.map((_,i)=>i),at=inStory()?st.p:st.i,nx=A.find(i=>i>=at);
  document.querySelectorAll('.pips').forEach(e=>e.innerHTML=A.map(i=>`<i class="${i<at?'on':i===nx?'now':''}"></i>`).join(''));
  $('play').scrollTop=0;V[st.v]()}
+function house(){if(!G())return;if(W3.mode==='home')return W3.frame(opened);W3.goHome($('g3home')).then(ok=>{if(ok){W3.frame(opened);$('home').classList.add('live')}}).catch(()=>{})}
+if(window.W3)W3.onlost=()=>{$('home').classList.remove('live');$('stage').classList.remove('live');if(st.v==='talk'||st.v==='hunt')draw()};
 function chapters(){const nx=[0,1,2].find(k=>!done[st.g+k])??0;$('chs').innerHTML=STORY[st.g].ch.map((c,k)=>`<button data-k="${k}" class="${k===nx?'nxt':''}"><span>${['第一章','第二章','第三章'][k]} ${c.name}</span><small>${done[st.g+k]?'已破案':c.words}</small></button>`).join('');
  document.querySelectorAll('#chs button').forEach(b=>b.onclick=()=>{beep(523,784);tellStory(st.g,+b.dataset.k)})}
 
@@ -312,6 +322,16 @@ function guess(s){const c=cur(),a=SC[c.s],b=SC[s];
  st.miss[c.c]=1;save();beep(300,220);
  tell(GR[st.g].includes(s)?`这是${b.r}，和${b.about}有关。这个字的意思和${b.about}有关吗？再找一找！`:`这是${b.name}的卡，今天不查这一组。找找${GR[st.g].map(x=>SC[x].name).join('或')}的卡。`,false,null,GR[st.g].includes(s)?'x-'+s:'x-other')}
 
+// 3D 找点：带着点点侦探在场景里走
+function walk(c,s){const el=$('turn');let idle;const id=st.p+'-'+st.i;el.classList.add('live');
+ const slots=()=>[...$('slots').querySelectorAll('i')].forEach((e,i)=>e.className=i<st.got.length?'on':'');
+ const nudge=()=>{clearTimeout(idle);if(st.got.length<s.n)idle=setTimeout(()=>tell('有些点躲在后面。转到背面看一看！',false,null,'idle'),14000)};
+ const win=()=>{clearTimeout(idle);if(W3.hunt)W3.hunt.win(inStory()?step()[4]:0);tell(`“${c.c}”和${s.about}有关，所以是${s.r}，${s.rule}。跟我说一遍！`,true,null,'n-'+c.c);beep(523,659,784,1047);foot(['说完了，去写字',()=>{st.v='write';draw()}])};
+ const found=i=>{if(st.got.includes(i))return;st.got.push(i);save();slots();beep(700+st.got.length*120,1000+st.got.length*120);st.got.length===s.n?win():(tell(`找到 ${st.got.length} 点！还有 ${s.n-st.got.length} 点，再找一找。`,false,null,'f-'+(s.n-st.got.length)),nudge())};
+ el.insertAdjacentHTML('beforeend',`<div id="turnbtn"><button aria-label="向左转"><svg viewBox="0 0 24 24" width="26"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button aria-label="向右转"><svg viewBox="0 0 24 24" width="26"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`);
+ const bt=$('turnbtn').children;[-1,1].forEach((d,i)=>{bt[i].onpointerdown=e=>e.stopPropagation();bt[i].onclick=()=>{W3.hunt?.turn(d*.8);nudge()}});
+ stopTurn=()=>clearTimeout(idle);slots();
+ W3.goHunt(el,{sc:c.s,lv:inStory()?st.lv[c.s]:0,got:st.got,found,still:nudge}).then(ok=>{if(!ok)return;nudge();W3.talking(document.body.classList.contains('talking'));if(st.got.length===s.n)win()}).catch(()=>{if(st.v==='hunt'&&id===st.p+'-'+st.i){el.classList.remove('live');$('turnbtn')?.remove();turn(c,s)}})}
 function turn(c,s){const el=$('turn'),sp=el.querySelectorAll('.spr');let f=0,x0=null,f0=0,idle,auto;
  const place=()=>{const k=((Math.round(f)%24)+24)%24;sp.forEach(e=>e.style.backgroundPosition=pos(k));
   el.querySelectorAll('button').forEach(b=>{const d=s.dots[k][b.dataset.i];b.style.left=d[0]*100+'%';b.style.top=d[1]*100+'%';b.hidden=!d[2]})};
@@ -355,7 +375,7 @@ $('start').onclick=()=>{beep(523,784);start($('gB').checked?'B':'A')};
 document.querySelectorAll('[name=g]').forEach(e=>e.onchange=()=>{st.g=e.value;save();chapters();beep(523,659);say('s-'+st.g)});
 const ms=()=>$('mus').setAttribute('aria-pressed',music);ms();
 $('mus').onclick=()=>{music=!music;keep('ppztk-music',music?1:0);ms();tune()};
-$('enter').onclick=()=>{opened=true;beep(523,659,784,1047);$('home').classList.remove('shut');say('hi');tune();$('sheet').querySelector('input:checked').focus({preventScroll:true})};
+$('enter').onclick=()=>{opened=true;beep(523,659,784,1047);$('home').classList.remove('shut');house();G()?.wave();say('hi');tune();$('sheet').querySelector('input:checked').focus({preventScroll:true})};
 $('box').onclick=()=>{if(st.v==='talk'){st.p++;route()}};$('skip').onclick=skip;$('home2').onclick=()=>$('quit').onclick();
 const vb=()=>document.querySelectorAll('.snd').forEach(b=>{b.textContent='声音：'+(voice?'开':'关');b.setAttribute('aria-pressed',voice)});vb();
 document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{voice=!voice;keep('ppztk-snd',voice?1:0);vb();voice?say(last):hush()});
