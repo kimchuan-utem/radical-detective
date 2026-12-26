@@ -22,5 +22,6 @@ The camera needs an https address, which GitHub Pages provides. Opening `index.h
 - `story.js`: all story dialogue, easy to edit (a changed line needs a new recording, otherwise the old one still plays)
 - `voice/`, `voice.js`: character voices, computer-generated with [Kokoro-82M v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) (Apache License 2.0)
 - `art/`: images rendered in Blender
+- `music.mp3`: original theme tune made for this game
 - `cards.pdf`: printable scan cards
 - `jsqr.js`: [jsQR](https://github.com/cozmo/jsQR) 1.4.0, Apache License 2.0 (see `LICENSE-jsQR.txt`)

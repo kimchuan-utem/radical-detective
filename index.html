@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <link rel="icon" href="art/dot.webp">
 <title>偏旁侦探社小游戏</title>
-<meta name="description" content="手机上玩的小学华文偏旁故事游戏，共两个故事，各三章：《冻住的池塘》和《乱套的祝福节》。学生跟着小水点侦探听故事，用摄像头扫描教室里的偏旁卡，转动 3D 场景找回丢失的“点”，再拍下自己写的字来检查。每个角色都有中文配音。练习 氵和冫、礻和衤。画面是 Blender 渲染的玩具风立体场景。A Chinese radical story adventure game using the phone camera.">
+<meta name="description" content="手机上玩的小学华文偏旁故事游戏，共两个故事，各三章：《冻住的池塘》和《乱套的祝福节》。学生跟着小水点侦探听故事，用摄像头扫描教室里的偏旁卡，转动 3D 场景找回丢失的“点”，再拍下自己写的字来检查。每个角色都有中文配音，首页有主题音乐。练习 氵和冫、礻和衤。画面是 Blender 渲染的玩具风立体场景。A Chinese radical story adventure game using the phone camera.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;800&family=ZCOOL+KuaiLe&display=swap">
 <style>
@@ -32,6 +32,12 @@ button:active,.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #18223838
 #home h1{color:#fff;font-size:clamp(42px,13vw,60px);text-align:center}
 #home h1+p{color:#fff;text-align:center;margin-top:6px}
 @media(min-width:560px){#home{max-width:460px}}
+#home>img{transition:height .6s cubic-bezier(.3,1.3,.5,1)}
+#mus{position:absolute;left:12px;top:12px;width:44px;min-height:44px;padding:0;border-radius:50%;background:#0f6a6d;color:#fff;box-shadow:none}
+#mus[aria-pressed=false]{opacity:.65}#mus[aria-pressed=true] .off{display:none}
+#enter{margin:auto 0 26px;min-height:72px;font-size:26px;border-radius:26px;animation:beat .8s infinite alternate ease-in-out}@keyframes beat{to{transform:scale(1.045)}}
+#home.shut #sheet{display:none}#home:not(.shut) #enter,#home:not(.shut) .dots{display:none}#sheet{animation:rise .55s cubic-bezier(.3,1.35,.5,1)}@keyframes rise{from{transform:translateY(110%)}}
+.dots{position:absolute;inset:0;pointer-events:none}.dots img{position:absolute;width:34px;animation:drop .7s infinite alternate ease-in}@keyframes drop{from{transform:translateY(-34px)}to{transform:translateY(0) scale(1.12,.88)}}
 #sheet{margin-top:auto;background:var(--paper);border-radius:26px;padding:16px;display:grid;gap:12px;box-shadow:0 10px 0 #18223826}
 fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 legend{padding:0 0 6px;font-size:15px}
@@ -44,12 +50,16 @@ fieldset input:checked+span{background:#bfe6e2;box-shadow:inset 0 0 0 3px #0f6a6
 #chs button.nxt{background:var(--gold)}#chs small{font-weight:500;font-size:14px;flex:none}
 #sheet .plain{min-height:36px;padding:0;font-size:15px}
 @media(max-height:720px){#home>img{height:calc(100% - 235px)}#home h1{font-size:40px}#home h1+p{display:none}#sheet{gap:8px;padding:12px}#chs button{min-height:46px}}
+#home.shut>img{height:calc(100% - 110px)}#home.shut h1+p{display:block}
 </style>
-<main id="home" class="view">
+<main id="home" class="view shut">
   <img src="art/cover.webp" alt="3D 教室里，戴帽子的黄色小水点侦探举着放大镜">
   <div>
+    <button id="mus" aria-label="音乐" aria-pressed="true"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="6.3" cy="18" r="3" fill="currentColor"/><circle cx="17.3" cy="16" r="3" fill="currentColor"/><path class="off" d="M3 3l18 18" stroke="#ffc524" stroke-width="3" stroke-linecap="round"/></svg></button>
     <h1>偏旁侦探社</h1>
     <p>有人偷走了汉字的“点”，快去找回来！</p>
+    <div class="dots" aria-hidden="true"><img src="art/dot.webp" alt="" style="left:9%;bottom:150px;animation-delay:-0.1s"><img src="art/dot.webp" alt="" style="left:24%;bottom:122px;animation-delay:-0.45s"><img src="art/dot.webp" alt="" style="left:70%;bottom:124px;animation-delay:-0.25s"><img src="art/dot.webp" alt="" style="left:86%;bottom:152px;animation-delay:-0.6s"></div>
+    <button class="go" id="enter">点一下，开始</button>
     <div id="sheet">
       <fieldset><legend>选一个故事</legend>
         <label><input type="radio" name="g" id="gA" value="A" checked><span>氵 冫<small>冻住的池塘</small></span></label>
@@ -193,10 +203,19 @@ const find=q=>CH.find(x=>x.c===q);
 const cur=()=>find(!inStory()?st.q[st.i]:st.v==='quiz'?st.q[st.i]:step()[0]==='case'?step()[1]:st.pick);
 const line=()=>inStory()&&step()[0]==='case'?step()[3]:cur().line, full=()=>line().replace('□',cur().c);
 
-let ac;function beep(...f){try{ac=ac||new(window.AudioContext||webkitAudioContext)();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch(e){}}
+let ac;const AC=()=>{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{});return ac};
+// 首页音乐：前后各留一秒，只循环中间一段，接口听不出来
+const LOOP=32.54238;let music=true,opened=false,mbuf=null,mn=null,mg=null;try{music=localStorage.getItem('ppztk-music')!=='0'}catch(e){}
+const mfile=fetch('music.mp3').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+const wantMusic=()=>music&&opened&&st.v==='home'&&!document.hidden;
+const level=()=>{if(mg)mg.gain.setTargetAtTime(wantMusic()?(document.body.classList.contains('talking')?.12:.42):0,ac.currentTime,.18)};
+async function tune(){if(!wantMusic()){level();if(mn){const n=mn;mn=null;n.stop(ac.currentTime+1)}return}
+ try{AC();if(!mbuf){const d=await mfile;if(!d)return;mbuf=mbuf||await ac.decodeAudioData(d.slice(0))}
+  if(!wantMusic())return;if(!mn){mg=ac.createGain();mg.gain.value=0;mg.connect(ac.destination);mn=ac.createBufferSource();mn.buffer=mbuf;mn.loop=true;mn.loopStart=1;mn.loopEnd=1+LOOP;mn.connect(mg);mn.start(0,1)}level()}catch(e){}}
+function beep(...f){try{AC();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch(e){}}
 // 角色配音：一个播放器反复用，iPhone 才能在扫卡之后继续出声
 const pl=new Audio();let last='';pl.preload='auto';
-const talking=on=>document.body.classList.toggle('talking',on);
+const talking=on=>{document.body.classList.toggle('talking',on);level()};
 pl.onplaying=()=>talking(true);pl.onended=pl.onpause=pl.onerror=()=>talking(false);
 function hush(){pl.pause();talking(false)}
 function say(k,force){last=k;const f=window.VOICE?.[k];if(!f||!(voice||force))return hush();pl.src=`voice/${f}.mp3`;pl.play().catch(()=>talking(false))}
@@ -274,10 +293,11 @@ const V={
   tell(`${last?'故事讲完了，全部破案！':'这一章破案了！'}第一次就找对的字有 ${n} 个。`,true,null,last?'fin':'done');
   $('body').style.justifyContent='flex-start';
   $('body').innerHTML=`<div class="badge"><div><img src="art/m1.webp" alt=""></div><h2>${step()[1]}</h2></div><div class="album tri" ${last?'style="grid-template-columns:minmax(0,170px)"':""}>${album(cs)}</div>`;
-  foot(...(last?[]:[[`下一章：${ch[st.k+1].name}`,()=>tellStory(st.g,st.k+1)]]),['回首页',()=>{st={v:'home',g:st.g};draw()},last?'go':'plain'])}
+  opened=true;foot(...(last?[]:[[`下一章：${ch[st.k+1].name}`,()=>tellStory(st.g,st.k+1)]]),['回首页',()=>{st={v:'home',g:st.g};draw()},last?'go':'plain'])}
 };
 const album=a=>a.map(q=>`<figure><div class="tian model">${photos[q]?`<img src="${photos[q]}" alt="你写的${q}">`:`<b>${q}</b>`}</div><figcaption>${q}：和${SC[find(q).s].about}有关</figcaption></figure>`).join('');
 function draw(){save();if(stopTurn){stopTurn();stopTurn=null}
+ $('home').classList.toggle('shut',!opened);tune();
  const home=st.v==='home',tk=st.v==='talk';show($('home'),home);show($('talk'),tk);show($('play'),!home&&!tk);$('body').style.justifyContent='';
  if(home){document.body.style.background='';$(st.g==='B'?'gB':'gA').checked=true;return chapters()}
  const A=inStory()?ST().map((s,i)=>['case','quiz','proof'].includes(s[0])?i:-1).filter(i=>i>=0):st.q.map((_,i)=>i),at=inStory()?st.p:st.i,nx=A.find(i=>i>=at);
@@ -329,15 +349,18 @@ $('pic').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;c
    if(s&&s!=='other'){closeCam();scanned(s)}else $('camtip').textContent=s?'这不是偏旁卡，再找找。':'没有看清方块码。靠近一点，再拍一张。'}
   URL.revokeObjectURL(im.src)};im.onerror=()=>$('camtip').textContent='这张照片打不开，再拍一张。';im.src=URL.createObjectURL(f)};
 $('camx').onclick=closeCam;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();if(stream)closeCam()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();if(stream)closeCam()}tune()});
 
 $('start').onclick=()=>{beep(523,784);start($('gB').checked?'B':'A')};
-document.querySelectorAll('[name=g]').forEach(e=>e.onchange=()=>{st.g=e.value;save();chapters()});
+document.querySelectorAll('[name=g]').forEach(e=>e.onchange=()=>{st.g=e.value;save();chapters();beep(523,659);say('s-'+st.g)});
+const ms=()=>$('mus').setAttribute('aria-pressed',music);ms();
+$('mus').onclick=()=>{music=!music;keep('ppztk-music',music?1:0);ms();tune()};
+$('enter').onclick=()=>{opened=true;beep(523,659,784,1047);$('home').classList.remove('shut');say('hi');tune();$('sheet').querySelector('input:checked').focus({preventScroll:true})};
 $('box').onclick=()=>{if(st.v==='talk'){st.p++;route()}};$('skip').onclick=skip;$('home2').onclick=()=>$('quit').onclick();
 const vb=()=>document.querySelectorAll('.snd').forEach(b=>{b.textContent='声音：'+(voice?'开':'关');b.setAttribute('aria-pressed',voice)});vb();
 document.querySelectorAll('.snd').forEach(b=>b.onclick=()=>{voice=!voice;keep('ppztk-snd',voice?1:0);vb();voice?say(last):hush()});
 document.querySelectorAll('.again').forEach(b=>b.onclick=()=>say(last,true));
-$('quit').onclick=()=>{hush();st={v:'home',g:st.g};draw()};
+$('quit').onclick=()=>{hush();opened=true;st={v:'home',g:st.g};draw()};
 const boot=d=>{let s=d&&d.v?d:null;if(!s)try{s=JSON.parse(sessionStorage.getItem('ppztk2'))}catch(e){}
  if(s&&(s.v==='home'||(V[s.v]&&(s.k!=null?STORY[s.g]?.ch[s.k]?.steps[s.p]&&s.lv:Array.isArray(s.q)))))st=s;draw()};
 boot();
