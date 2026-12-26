@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="art/dot.webp">
+<title>偏旁侦探社小游戏</title>
+<meta name="description" content="手机上玩的小学华文偏旁故事游戏，共两个故事，各三章：《冻住的池塘》和《乱套的祝福节》。学生跟着小水点侦探听故事，用摄像头扫描教室里的偏旁卡，转动 3D 场景找回丢失的“点”，再拍下自己写的字来检查。练习 氵和冫、礻和衤。画面是 Blender 渲染的玩具风立体场景。A Chinese radical story adventure game using the phone camera.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;800&family=ZCOOL+KuaiLe&display=swap">
+<style>
+:root{color-scheme:light;--bg:#0f6a6d;--ink:#182238;--gold:#ffc524;--paper:#fffdf6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;transition:background .4s;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400;line-height:1.1;margin:0}
+p{margin:0}[hidden]{display:none!important}
+button,.btn{font:inherit;font-weight:800;color:var(--ink);border:0;border-radius:18px;min-height:54px;padding:10px 20px;background:var(--paper);box-shadow:0 5px 0 #18223838;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #18223838}
+.go{background:var(--gold);width:100%;font-size:20px;min-height:60px}
+.plain{background:none;box-shadow:none;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+:focus-visible,input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+.view{position:absolute;inset:0;max-width:520px;margin:auto;padding:14px 18px 18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{max-width:none;padding:0;overflow:hidden}
+#home{background:#dcd4c7}#home>img{position:absolute;inset:0 0 auto;width:100%;height:calc(100% - 290px);object-fit:cover;object-position:50% 100%}
+#home>div{position:relative;width:100%;max-width:520px;margin:0 auto;padding:22px 18px 20px;height:100%;display:flex;flex-direction:column}
+#home h1{color:#fff;font-size:clamp(42px,13vw,60px);text-align:center}
+#home h1+p{color:#fff;text-align:center;margin-top:6px}
+@media(min-width:560px){#home{max-width:460px}}
+#sheet{margin-top:auto;background:var(--paper);border-radius:26px;padding:16px;display:grid;gap:12px;box-shadow:0 10px 0 #18223826}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+legend{padding:0 0 6px;font-size:15px}
+fieldset label{position:relative}fieldset input{position:absolute;opacity:0;inset:0}
+fieldset span{display:block;text-align:center;border-radius:16px;padding:6px;background:#e9e4d6;font-weight:800;font-size:27px;line-height:1.25;cursor:pointer}
+fieldset small{display:block;font-size:14px;font-weight:500}
+fieldset input:checked+span{background:#bfe6e2;box-shadow:inset 0 0 0 3px #0f6a6d}
+#sheet>p{font-size:14px;text-align:center}
+#chs{display:grid;gap:9px}#chs button{justify-content:space-between;min-height:52px;padding:6px 16px;background:#e9e4d6;box-shadow:0 4px 0 #18223826;text-align:left}
+#chs button.nxt{background:var(--gold)}#chs small{font-weight:500;font-size:14px;flex:none}
+#sheet .plain{min-height:36px;padding:0;font-size:15px}
+@media(max-height:720px){#home>img{height:calc(100% - 235px)}#home h1{font-size:40px}#home h1+p{display:none}#sheet{gap:8px;padding:12px}#chs button{min-height:46px}}
+</style>
+<main id="home" class="view">
+  <img src="art/cover.webp" alt="3D 教室里，戴帽子的黄色小水点侦探举着放大镜">
+  <div>
+    <h1>偏旁侦探社</h1>
+    <p>有人偷走了汉字的“点”，快去找回来！</p>
+    <div id="sheet">
+      <fieldset><legend>选一个故事</legend>
+        <label><input type="radio" name="g" id="gA" value="A" checked><span>氵 冫<small>冻住的池塘</small></span></label>
+        <label><input type="radio" name="g" id="gB" value="B"><span>礻 衤<small>乱套的祝福节</small></span></label>
+      </fieldset>
+      <div id="chs"></div>
+      <button class="plain" id="start">不看故事，直接练习</button>
+      <p>准备好纸和笔。照片不会上传。</p>
+    </div>
+  </div>
+</main>
+
+<style>
+#play header{display:flex;align-items:center;gap:10px;min-height:44px}
+#pips{flex:1}
+#quit{min-height:44px;padding:6px 14px;font-size:15px;box-shadow:none;background:#ffffff90}
+#say{display:flex;align-items:center;gap:6px}
+#say img{width:84px;flex:none;margin:-6px 0 -10px -8px}
+#say p{background:var(--paper);border-radius:18px;padding:10px 14px;flex:1;position:relative;min-height:97px;display:flex;align-items:center}
+#say p::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:var(--paper);border-left:0}
+.hop{animation:hop .5s 2}@keyframes hop{50%{transform:translateY(-14px)}}
+#body{flex:1 0 auto;display:flex;flex-direction:column;gap:12px;justify-content:center;align-items:center;min-height:240px}
+#foot{display:grid;gap:8px}
+.case{background:var(--paper);border-radius:26px;padding:16px 22px 14px;text-align:center;box-shadow:0 8px 0 #18223826}
+.case .w{display:flex;justify-content:center;align-items:flex-end;gap:6px;font-weight:800;font-size:58px;line-height:1.1}
+.case ruby rt{font-size:18px;font-weight:500}
+.case .c{display:inline-flex;flex-direction:column;align-items:center}
+.case .c small{font-size:18px;font-weight:500;line-height:1.4}
+.case .c b{display:flex;height:66px;align-items:center}
+.case .c b i{width:30px;height:62px;border:3px dashed #d2452f;border-radius:9px;font-style:normal;color:#d2452f;font-size:32px;display:grid;place-items:center}
+.case .c b u{text-decoration:none;display:inline-block;transform:scaleX(.72);transform-origin:0 50%;margin-right:-14px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.pick button{flex-direction:column;gap:0;padding:0 6px 10px;border-radius:22px;background:#ffffffb0}
+.pick .spr{width:100%;max-width:170px;margin-top:-8px}
+.spr{aspect-ratio:1;background-size:600% 400%;background-repeat:no-repeat}
+#turn{position:relative;width:min(100%,54vh);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:30px;margin-top:-9%}
+#turn .spr{width:100%;pointer-events:none}
+#turn button{position:absolute;width:60px;min-height:60px;height:60px;margin:-30px 0 0 -30px;padding:0;background:none;box-shadow:none;border-radius:50%}
+#turn button img{width:44px;animation:glow 1s infinite alternate}@keyframes glow{to{transform:scale(1.25)}}
+#slots{display:flex;gap:10px;align-items:center;font-weight:800;font-size:44px;line-height:1}
+#slots i{width:38px;height:38px;border-radius:50%;border:3px dashed #18223880}#slots i.on{border:0;background:url(art/dot.webp) center/118%}
+.tian{position:relative;width:min(100%,46vh);aspect-ratio:1;background:var(--paper);border-radius:14px;overflow:hidden;touch-action:manipulation}
+.tian>img{width:100%;height:100%;object-fit:cover;display:block}
+.tian::after{content:"";position:absolute;inset:0;pointer-events:none;border:4px solid #d2452f;border-radius:14px;background:linear-gradient(#d2452f80,#d2452f80) 50% 0/2px 100% no-repeat,linear-gradient(#d2452f80,#d2452f80) 0 50%/100% 2px no-repeat}
+.tian em{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 0 2px var(--ink);pointer-events:none}
+.pair{display:flex;gap:12px;width:100%;align-items:center;justify-content:center}
+.pair .tian{flex:1 1 64%;width:auto;max-width:44vh}.pair .model{flex:0 0 27%;max-width:130px}
+.model{display:grid;place-items:center;container-type:inline-size;cursor:default}.model b{font-size:80cqw;line-height:1;font-weight:500}
+.album{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.album figure{margin:0;background:var(--paper);border-radius:18px;padding:8px;text-align:center;font-weight:800}
+.album .tian{width:100%}.album figcaption{padding-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .go{font-size:17px}
+@media(max-height:720px){.pick .spr{max-width:112px}.case{padding:8px 20px}.view{gap:8px}#body{gap:8px}}
+</style>
+<section id="play" class="view" hidden>
+  <header><div id="pips" class="pips" role="img" aria-label="进度"></div><button id="quit">回首页</button></header>
+  <div id="say"><img id="face" src="art/m0.webp" alt=""><p id="line" aria-live="polite"></p></div>
+  <div id="body"></div>
+  <div id="foot"></div>
+</section>
+
+<style>
+#talk{padding:0;overflow:hidden;gap:0}
+#talk header{display:flex;gap:8px;align-items:center;padding:14px 18px 0}#talk .pips{flex:1}
+#talk header button{min-height:44px;padding:6px 13px;font-size:15px;box-shadow:none;background:#ffffff90}
+.pips{display:flex;gap:7px}.pips i{width:16px;height:16px;border-radius:50%;background:#18223830}.pips i.on{background:var(--gold);box-shadow:inset 0 0 0 3px #fff8}.pips i.now{background:#fff}
+#stage{flex:1;position:relative;min-height:0;overflow:hidden}
+#world{position:absolute;left:50%;top:0;width:min(118%,62vh);transform:translateX(-50%)}
+.two3{position:relative}.two3 .spr+.spr{position:absolute;inset:0}.bad{transition:opacity 1.6s}
+#stage.low #world{top:96px}
+.album.tri{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.album.tri{justify-content:center}.tri figure{padding:6px;font-size:14px;line-height:1.35}.tri .model{border-radius:10px}
+#cast{position:absolute;inset:auto 4px -8px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#cast img{height:min(24vh,190px);transition:transform .25s,filter .25s;transform-origin:50% 100%;transform:scale(.78);filter:brightness(.82)}
+#cast img.on{transform:none;filter:none;animation:bob .45s 2}@keyframes bob{50%{translate:0 -10px}}
+#box{margin:0 14px calc(16px + env(safe-area-inset-bottom,0px));display:block;text-align:left;background:var(--paper);border-radius:24px;padding:16px 20px 40px;min-height:150px;font-weight:500;font-size:20px;line-height:1.55;position:relative;z-index:1}
+#box b{display:block;font-size:16px;color:#0f6a6d;line-height:1.3;margin-bottom:2px}
+#box i{position:absolute;right:18px;bottom:10px;font-style:normal;font-size:15px;font-weight:800;color:#0f6a6d}
+#sign{position:absolute;left:0;right:0;top:12px;display:flex;justify-content:center;align-items:center;gap:14px}
+#sign span{width:104px;height:104px;border-radius:20px;background:#fff;display:grid;place-items:center;font-weight:800;font-size:66px;line-height:1;box-shadow:0 6px 0 #18223830}
+#sign span+svg+span{background:#ffd9d1;color:#b8321d;animation:shake .4s 2}@keyframes shake{25%{rotate:-7deg}75%{rotate:7deg}}
+#sign svg{width:44px;flex:none}
+#ttl{position:absolute;left:0;right:0;top:4%;text-align:center}#ttl h2{font-size:46px}#ttl p{font-size:19px;font-weight:800}
+.badge{display:grid;justify-items:center;gap:6px}.badge div{width:132px;height:132px;border-radius:50%;background:var(--gold);border:8px solid var(--paper);box-shadow:0 7px 0 #18223826;display:grid;place-items:center;overflow:hidden}.badge img{width:102px;margin-top:14px}.badge h2{font-size:32px}
+</style>
+<section id="talk" class="view" hidden>
+  <header><div class="pips" role="img" aria-label="进度"></div><button id="voice" aria-pressed="false">朗读：关</button><button id="skip">跳过</button><button id="home2">首页</button></header>
+  <div id="stage"><div id="world"></div><div id="sign"></div><div id="ttl"></div><div id="cast"></div></div>
+  <button id="box" aria-live="polite"></button>
+</section>
+
+<style>
+#cam{position:fixed;inset:0;background:#0b1220;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:18px;z-index:5}
+#cam .eye{position:relative;width:min(100%,58vh,460px);aspect-ratio:1;border-radius:26px;overflow:hidden;background:#1d2a44}
+#cam video{width:100%;height:100%;object-fit:cover;display:block}
+#cam .eye::after{content:"";position:absolute;inset:11%;border:4px solid var(--gold);border-radius:20px;pointer-events:none}
+#cam.photo .eye::after{inset:9%;border-color:#ff7a63;border-radius:4px;background:linear-gradient(#ff7a63a0,#ff7a63a0) 50% 0/2px 100% no-repeat,linear-gradient(#ff7a63a0,#ff7a63a0) 0 50%/100% 2px no-repeat}
+#cam p{text-align:center;font-size:18px;max-width:22em}
+#cam .plain{color:#fff}
+#shoot{width:78px;height:78px;border-radius:50%;border:6px solid #fff;background:#d2452f;box-shadow:none}
+#cam .btn{width:min(100%,340px)}
+</style>
+<div id="cam" hidden role="dialog" aria-modal="true" aria-label="相机">
+  <p id="camtip" aria-live="polite"></p>
+  <div class="eye" id="eye"><video id="vid" playsinline muted autoplay></video></div>
+  <button id="shoot" aria-label="拍照"></button>
+  <label class="btn go" id="alt"><input type="file" id="pic" accept="image/*" capture="environment" style="position:absolute;opacity:0;width:1px;height:1px"><span>打开手机相机</span></label>
+  <button class="plain" id="camx">返回</button>
+</div>
+
+<script src="jsqr.js"></script>
+<script src="story.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), show=(e,v)=>e.hidden=!v;
+// 四个场景：n = 要找回的点数；dots 来自 Blender（每帧 [x, y, 看得见吗]）
+const SC={
+ water:{r:'氵',name:'水域',bg:'#8ed3f2',about:'水',n:3,rule:'三点',dots:/*water*/[[[0.733,0.467,0],[0.361,0.419,0],[0.557,0.754,1]],[[0.794,0.514,0],[0.439,0.443,0],[0.523,0.649,1]],[[0.84,0.554,0],[0.52,0.441,0],[0.487,0.649,1]],[[0.867,0.6,1],[0.6,0.448,0],[0.452,0.645,0]],[[0.87,0.651,1],[0.677,0.464,0],[0.42,0.636,0]],[[0.846,0.703,1],[0.745,0.489,0],[0.396,0.623,0]],[[0.793,0.751,1],[0.803,0.522,0],[0.379,0.608,0]],[[0.712,0.79,1],[0.845,0.564,0],[0.37,0.591,0]],[[0.61,0.816,1],[0.866,0.611,1],[0.371,0.574,0]],[[0.496,0.824,1],[0.864,0.662,1],[0.381,0.558,1]],[[0.383,0.815,1],[0.833,0.712,1],[0.398,0.543,1]],[[0.282,0.788,1],[0.775,0.758,1],[0.421,0.532,1]],[[0.203,0.748,1],[0.69,0.795,1],[0.449,0.524,1]],[[0.152,0.699,1],[0.585,0.817,1],[0.48,0.519,1]],[[0.129,0.648,1],[0.471,0.821,1],[0.512,0.519,0]],[[0.134,0.597,1],[0.361,0.808,1],[0.543,0.522,1]],[[0.162,0.551,0],[0.265,0.778,1],[0.572,0.53,1]],[[0.209,0.511,0],[0.193,0.736,1],[0.597,0.54,0]],[[0.271,0.48,0],[0.148,0.687,1],[0.615,0.554,0]],[[0.343,0.457,0],[0.132,0.636,1],[0.627,0.57,0]],[[0.421,0.443,0],[0.142,0.587,1],[0.63,0.586,0]],[[0.503,0.439,0],[0.174,0.542,0],[0.624,0.604,1]],[[0.584,0.444,0],[0.224,0.505,0],[0.61,0.619,1]],[[0.662,0.458,0],[0.288,0.475,0],[0.587,0.633,1]]]},
+ ice:{r:'冫',name:'冰洞',bg:'#6fa3da',about:'冰、冷',n:2,rule:'两点',dots:/*ice*/[[[0.773,0.517,0],[0.385,0.458,0]],[[0.818,0.547,1],[0.45,0.467,0]],[[0.846,0.59,1],[0.517,0.465,0]],[[0.851,0.637,1],[0.583,0.471,0]],[[0.831,0.686,1],[0.646,0.484,0]],[[0.784,0.732,1],[0.701,0.505,0]],[[0.712,0.77,1],[0.747,0.533,1]],[[0.618,0.796,1],[0.779,0.567,1]],[[0.512,0.806,1],[0.793,0.605,1]],[[0.405,0.799,1],[0.789,0.645,1]],[[0.307,0.776,1],[0.762,0.684,1]],[[0.229,0.741,1],[0.714,0.719,1]],[[0.177,0.696,1],[0.647,0.747,1]],[[0.151,0.648,1],[0.565,0.763,1]],[[0.151,0.6,1],[0.478,0.766,1]],[[0.174,0.556,1],[0.392,0.756,1]],[[0.216,0.517,0],[0.317,0.734,1]],[[0.273,0.486,0],[0.259,0.702,1]],[[0.34,0.463,0],[0.222,0.665,1]],[[0.414,0.449,0],[0.206,0.624,1]],[[0.491,0.443,0],[0.212,0.585,1]],[[0.569,0.447,0],[0.236,0.549,0]],[[0.644,0.459,0],[0.275,0.518,0]],[[0.713,0.48,0],[0.326,0.494,0]]]},
+ bless:{r:'礻',name:'祝福亭',bg:'#f7b59b',about:'祝福、礼仪',n:1,rule:'右边一点',dots:/*bless*/[[[0.531,0.542,0]],[[0.553,0.529,0]],[[0.571,0.537,0]],[[0.585,0.547,0]],[[0.594,0.558,0]],[[0.596,0.571,1]],[[0.592,0.583,1]],[[0.581,0.595,1]],[[0.565,0.605,1]],[[0.543,0.612,1]],[[0.518,0.616,1]],[[0.492,0.617,1]],[[0.466,0.614,1]],[[0.443,0.608,1]],[[0.424,0.599,1]],[[0.411,0.588,1]],[[0.404,0.576,1]],[[0.404,0.563,0]],[[0.411,0.551,1]],[[0.423,0.541,0]],[[0.44,0.532,0]],[[0.46,0.526,0]],[[0.483,0.522,0]],[[0.507,0.521,0]]]},
+ cloth:{r:'衤',name:'衣帽间',bg:'#c4a9ee',about:'衣服',n:2,rule:'右边两点',dots:/*cloth*/[[[0.725,0.539,0],[0.356,0.472,0]],[[0.76,0.553,0],[0.418,0.471,0]],[[0.78,0.588,0],[0.484,0.465,0]],[[0.782,0.626,1],[0.551,0.467,0]],[[0.763,0.664,1],[0.615,0.477,0]],[[0.724,0.7,1],[0.675,0.494,0]],[[0.664,0.729,1],[0.725,0.519,1]],[[0.59,0.748,1],[0.764,0.55,1]],[[0.507,0.755,1],[0.788,0.586,1]],[[0.423,0.75,1],[0.793,0.625,1]],[[0.347,0.733,1],[0.777,0.665,1]],[[0.285,0.705,1],[0.74,0.702,1]],[[0.242,0.671,1],[0.681,0.734,1]],[[0.22,0.633,1],[0.606,0.756,1]],[[0.218,0.594,1],[0.521,0.766,1]],[[0.235,0.558,1],[0.434,0.762,1]],[[0.268,0.527,1],[0.353,0.746,1]],[[0.314,0.501,0],[0.286,0.718,1]],[[0.369,0.482,0],[0.238,0.683,1]],[[0.43,0.47,0],[0.212,0.644,0]],[[0.495,0.465,0],[0.207,0.604,0]],[[0.559,0.469,0],[0.223,0.566,0]],[[0.621,0.479,0],[0.255,0.533,0]],[[0.677,0.497,0],[0.3,0.505,0]]]}};
+// 只用课上教过的字；测验第二部分的新字不放进游戏
+const CH=[
+ ['河','hé','可','water','_水','小船在□水上走。'],['洗','xǐ','先','water','_手','吃饭前要□手。'],['汗','hàn','干','water','流_','跑完步，流了很多□。'],
+ ['冰','bīng','水','ice','_块','夏天，杯子里放□块。'],['冷','lěng','令','ice','很_','今天风很大，天气很□。'],['冻','dòng','东','ice','_坏了','外面下雪，手都□坏了。'],
+ ['祝','zhù','兄','bless','_你快乐','□你生日快乐！'],['福','fú','畐','bless','幸_','我们一家人很幸□。'],['礼','lǐ','乚','bless','_物','我送妈妈一份□物。'],
+ ['裤','kù','库','cloth','_子','哥哥穿了一条长□子。'],['裙','qún','君','cloth','_子','姐姐的□子真漂亮。'],['袜','wà','末','cloth','_子','先穿□子，再穿鞋子。']
+].map(a=>({c:a[0],py:a[1],half:a[2],s:a[3],w:a[4],line:a[5]}));
+const GR={A:['water','ice'],B:['bless','cloth']};
+let st={v:'home',g:'A'}, photos={}, stopTurn=null, voice=false, done={};
+try{voice=localStorage.getItem('ppztk-voice')==='1';done=JSON.parse(localStorage.getItem('ppztk-done'))||{}}catch(e){}
+const keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const ST=()=>STORY[st.g].ch[st.k].steps, step=()=>ST()[st.p], inStory=()=>st.k!=null;
+
+const save=()=>{try{sessionStorage.setItem('ppztk2',JSON.stringify(st))}catch(e){}};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const find=q=>CH.find(x=>x.c===q);
+const cur=()=>find(!inStory()?st.q[st.i]:st.v==='quiz'?st.q[st.i]:step()[0]==='case'?step()[1]:st.pick);
+const line=()=>inStory()&&step()[0]==='case'?step()[3]:cur().line, full=()=>line().replace('□',cur().c);
+
+let ac;function beep(...f){try{ac=ac||new(window.AudioContext||webkitAudioContext)();f.forEach((h,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type='triangle';o.frequency.value=h;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch(e){}}
+const canSay='speechSynthesis'in window;
+function speak(t,pitch=1){if(!canSay)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.85;u.pitch=pitch;speechSynthesis.speak(u)}
+function tell(t,happy,who){$('line').textContent=t;$('face').src=`art/${who?WHO[who][1]:happy?'m1':'m0'}.webp`;$('face').className='';if(happy){void $('face').offsetWidth;$('face').className='hop'}}
+const pos=f=>`${(f%6)*20}% ${(f/6|0)*33.3333}%`;
+const duo=(s,o)=>`<div class="two3">${spr(s)}${o==null?'':spr(s+'_b').replace('class="spr"','class="spr bad"').replace('style="',`style="opacity:${o};`)}</div>`;
+const spr=(s,f=0)=>`<div class="spr" style="background-image:url(art/${s}.webp);background-position:${pos(f)}"></div>`;
+function foot(...b){$('foot').replaceChildren(...b.map(([t,fn,c])=>{const e=document.createElement('button');e.textContent=t;e.className=c||'go';e.onclick=fn;return e}))}
+
+function start(g){const p=GR[g].map(s=>mix(CH.filter(c=>c.s===s)).slice(0,2));st={v:'case',g,q:mix(p.flat()).map(c=>c.c),i:0,miss:{},got:[]};photos={};draw()}
+function next(){if(inStory()){const s=step();if(s[0]==='case')st.lv[find(s[1]).s]=s[4];st.p++;return route()}
+ st.i++;st.got=[];st.v=st.i<st.q.length?'case':'end';draw()}
+// 故事
+function tellStory(g,k){const c=STORY[g].ch[k];st={v:'talk',g,k,p:0,lv:{...c.lv},miss:{},got:[],seen:[]};photos={};GR[g].forEach(s=>{new Image().src=`art/${s}_b.webp`;new Image().src=`art/${s}.webp`});route()}
+function route(){const s=step(),t=s[0];st.got=[];
+ if(t==='case')st.v='case';
+ else if(t==='quiz'){st.v='quiz';st.q=mix([...s[1]]);st.i=0}
+ else if(t==='proof'){const m=st.q.filter(q=>st.miss[q]);st.pick=(m.length?m:mix(st.q))[0];st.v='write'}
+ else if(t==='end'){st.v='badge';done[st.g+st.k]=1;keep('ppztk-done',JSON.stringify(done))}
+ else st.v='talk';draw()}
+function talk(){const s=step(),t=s[0],who=t==='say'?s[1]:'dian',txt=t==='title'?'':t==='say'?s[2]:s[3],sc=t==='say'?s[3]:t==='title'?s[3]:s[4],S=ST();
+ document.body.style.background=SC[sc].bg;
+ const lv=st.lv[sc],w=$('world');if(w.dataset.s!==sc+st.k+st.g){w.dataset.s=sc+st.k+st.g;w.innerHTML=duo(sc,lv)}else w.querySelector('.bad').style.opacity=lv;
+ $('stage').className=sc==='bless'&&t!=='say'?'low':'';
+ $('sign').innerHTML=t==='sign'?`<span>${s[1]}</span><svg viewBox="0 0 44 30" aria-label="变成"><path d="M2 15h34M25 4l12 11-12 11" fill="none" stroke="#182238" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${s[2]}</span>`:'';
+ $('ttl').innerHTML=t==='title'?`<p>${STORY[st.g].name} ${s[1]}</p><h2>${s[2]}</h2>`:'';
+ let npc=null;for(let j=st.p;j>=0;j--){const x=S[j];if(x[0]==='say'&&x[3]!==sc)break;if(x[0]==='say'&&x[1]!=='dian'){npc=x[1];break}if(x[0]==='case'&&x[2]!=='dian'&&find(x[1]).s===sc){npc=x[2];break}}
+ const im=(k,on)=>`<img class="${on?'on':''}" src="art/${WHO[k][1]}.webp" alt="${WHO[k][0]}">`;
+ $('cast').innerHTML=im('dian',who==='dian')+(npc?im(npc,who===npc):'');
+ $('box').innerHTML=t==='title'?`<b>这一章的字</b>${STORY[st.g].ch[st.k].words}<i>开始</i>`:`<b>${WHO[who][0]}</b>${txt}<i>点一下，继续</i>`;
+ if(voice)speak(t==='title'?`${STORY[st.g].name}。${s[1]}，${s[2]}`:txt,{dian:1.3,frog:.9,snow:.75,lamp:1.1,btn:1.5,er0:1.7,er1:1.7,what:1.7}[who])}
+function skip(){while(['say','sign','title'].includes(step()[0]))st.p++;route()}
+function quizGuess(s){const c=cur();if(s!==c.s){st.miss[c.c]=1;save();beep(300,220);return tell('嗯……再读一读，想一想这个词的意思。',false,'er0')}
+ beep(523,659,784);st.i++;if(st.i>=st.q.length){st.p++;return route()}draw();tell(['原来是这样！那这个呢？','我懂了！下一个。','谢谢你！还有这个。'][st.i%3],false,'er1')}
+
+const V={
+ case(){const c=cur();document.body.style.background='#f4c95d';
+  const sty=inStory();if(sty){tell(line().replace('□','（　）'),false,step()[2]);if(voice)speak(full())}
+  else tell(`第 ${st.i+1} 案：这个字的偏旁不见了！先读一读，再去教室里找偏旁卡。`);
+  const w=[...c.w].map(x=>x==='_'?`<span class="c"><small>${c.py}</small><b><i>?</i><u>${c.half}</u></b></span>`:`<span>${x}</span>`).join('');
+  $('body').innerHTML=`<div class="case"><div class="w">${w}</div>${sty?'':`<p>${c.line.replace('□','（　）')}</p>`}${canSay?'<button class="plain" id="hear">听一听</button>':''}</div>
+   <p>去教室里找偏旁卡。没有卡片，就点一点场景：</p><div class="pick">${GR[st.g].map(s=>`<button data-s="${s}">${spr(s)}${SC[s].r} ${SC[s].name}</button>`).join('')}</div>`;
+  if(canSay)$('hear').onclick=()=>speak(full());
+  document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>guess(b.dataset.s));
+  foot(['用相机扫偏旁卡',()=>openCam('scan')])},
+ hunt(){const c=cur(),s=SC[c.s];document.body.style.background=s.bg;
+  $('body').innerHTML=`<div id="slots" aria-label="找到的点"><span>${s.r}</span>${'<i></i>'.repeat(s.n)}</div><div id="turn" tabindex="0" role="application" aria-label="立体场景，左右拖动可以转动">${duo(c.s,inStory()?st.lv[c.s]:null)}</div>`;
+  tell(`找对了！${s.r}${s.rule}，点就藏在${s.name}里。用手指左右转动，找到就点它。`,true);
+  foot();turn(c,s)},
+ write(){const c=cur(),s=SC[c.s];document.body.style.background=s.bg;
+  if(inStory()&&step()[0]==='proof')tell(step()[1],false,'er1');else tell(`现在凭记忆，在纸上写“${c.w.replace('_','＿')}”里缺的那个字。写大一点，再拍下证据。`);
+  $('body').innerHTML=`<div class="case"><div class="w">${[...c.w].map(x=>x==='_'?`<span class="c"><small>${c.py}</small><b><i style="width:58px">?</i></b></span>`:`<span>${x}</span>`).join('')}</div><p>${line().replace('□','（　）')}</p></div>`;
+  foot(['写好了，拍照',()=>openCam('photo')],['没有纸笔，跳过',next,'plain'])},
+ check(){const c=cur(),s=SC[c.s],m=[];if(!photos[c.c]){st.v='write';return draw()}document.body.style.background=s.bg;
+  tell(`右边是标准字。在你的照片上，把${c.s==='bless'||c.s==='cloth'?s.r+'右边':s.r}的每一个点都点出来。`);
+  $('body').innerHTML=`<div class="pair"><div class="tian" id="mine"><img src="${photos[c.c]}" alt="你写的字"></div><div class="tian model"><b>${c.c}</b></div></div>`;
+  const again=['重写再拍',()=>{st.v='write';draw()},''], bar=()=>foot(['数好了',()=>{
+    if(m.length===s.n){beep(660,880);tell(`${m.length} 点，数目对了！再看一遍：你的字和标准字一样吗？`,true);
+      const d=document.createElement('div');d.className='two';foot(again,['一样，结案！',()=>{beep(523,659,784,1047);next()}]);d.append(...$('foot').children);$('foot').append(d)}
+    else{beep(300,240);tell(`你点了 ${m.length} 个，${s.r}${s.rule}。是数错了，还是写${m.length<s.n?'少':'多'}了？`);foot(['重新数',()=>{m.length=0;$('mine').querySelectorAll('em').forEach(e=>e.remove());bar()}],again)}}]);
+  $('mine').onclick=e=>{const r=$('mine').getBoundingClientRect();if(m.length>=6)return;m.push(1);const k=document.createElement('em');k.style.left=(e.clientX-r.left)/r.width*100+'%';k.style.top=(e.clientY-r.top)/r.height*100+'%';$('mine').append(k);beep(500+m.length*90)};
+  bar()},
+ end(){document.body.style.background='#f7b59b';const ok=st.q.filter(q=>!st.miss[q]).length;
+  tell(`四件案子都破了！第一次就找对的有 ${ok} 件。`,true);
+  $('body').innerHTML=`<h2 style="font-size:34px">我的案件簿</h2><div class="album">${album(st.q)}</div>`;
+  $('body').style.justifyContent='flex-start';
+  foot(['再查一轮',()=>start(st.g)])},
+ talk,
+ quiz(){const c=cur();document.body.style.background='#9fd8c4';tell('这个字，要送去哪里？',false,'er1');
+  $('body').innerHTML=`<p style="font-weight:800">第 ${st.i+1} 个，共 ${st.q.length} 个</p><div class="case"><div class="w">${[...c.w].map(x=>x==='_'?`<span class="c"><small>${c.py}</small><b><i>?</i><u>${c.half}</u></b></span>`:`<span>${x}</span>`).join('')}</div></div><div class="pick">${GR[st.g].map(s=>`<button data-s="${s}">${spr(s)}${SC[s].name}</button>`).join('')}</div>`;
+  document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>quizGuess(b.dataset.s));foot(['用相机扫偏旁卡',()=>openCam('scan')])},
+ badge(){const last=st.k===2,ch=STORY[st.g].ch,cs=last?[st.pick]:ST().filter(s=>s[0]==='case').map(s=>s[1]);document.body.style.background='#9fd8c4';beep(523,659,784,1047);
+  const n=(last?st.q:cs).filter(q=>!st.miss[q]).length;
+  tell(`${last?'故事讲完了，全部破案！':'这一章破案了！'}第一次就找对的字有 ${n} 个。`,true);
+  $('body').style.justifyContent='flex-start';
+  $('body').innerHTML=`<div class="badge"><div><img src="art/m1.webp" alt=""></div><h2>${step()[1]}</h2></div><div class="album tri" ${last?'style="grid-template-columns:minmax(0,170px)"':""}>${album(cs)}</div>`;
+  foot(...(last?[]:[[`下一章：${ch[st.k+1].name}`,()=>tellStory(st.g,st.k+1)]]),['回首页',()=>{st={v:'home',g:st.g};draw()},last?'go':'plain'])}
+};
+const album=a=>a.map(q=>`<figure><div class="tian model">${photos[q]?`<img src="${photos[q]}" alt="你写的${q}">`:`<b>${q}</b>`}</div><figcaption>${q}：和${SC[find(q).s].about}有关</figcaption></figure>`).join('');
+function draw(){save();if(stopTurn){stopTurn();stopTurn=null}
+ const home=st.v==='home',tk=st.v==='talk';show($('home'),home);show($('talk'),tk);show($('play'),!home&&!tk);$('body').style.justifyContent='';
+ if(home){document.body.style.background='';$(st.g==='B'?'gB':'gA').checked=true;return chapters()}
+ const A=inStory()?ST().map((s,i)=>['case','quiz','proof'].includes(s[0])?i:-1).filter(i=>i>=0):st.q.map((_,i)=>i),at=inStory()?st.p:st.i,nx=A.find(i=>i>=at);
+ document.querySelectorAll('.pips').forEach(e=>e.innerHTML=A.map(i=>`<i class="${i<at?'on':i===nx?'now':''}"></i>`).join(''));
+ $('play').scrollTop=0;V[st.v]()}
+function chapters(){const nx=[0,1,2].find(k=>!done[st.g+k])??0;$('chs').innerHTML=STORY[st.g].ch.map((c,k)=>`<button data-k="${k}" class="${k===nx?'nxt':''}"><span>${['第一章','第二章','第三章'][k]} ${c.name}</span><small>${done[st.g+k]?'已破案':c.words}</small></button>`).join('');
+ document.querySelectorAll('#chs button').forEach(b=>b.onclick=()=>{beep(523,784);tellStory(st.g,+b.dataset.k)})}
+
+const scanned=s=>st.v==='quiz'?quizGuess(s):guess(s);
+function guess(s){const c=cur(),a=SC[c.s],b=SC[s];
+ if(s===c.s){beep(523,659,784);st.v='hunt';return draw()}
+ st.miss[c.c]=1;save();beep(300,220);
+ tell(GR[st.g].includes(s)?`这是${b.r}，和${b.about}有关。这个字的意思和${b.about}有关吗？再找找！`:`这是${b.name}的卡，今天不查这一组。找找${GR[st.g].map(x=>SC[x].name).join('或')}的卡。`)}
+
+function turn(c,s){const el=$('turn'),sp=el.querySelectorAll('.spr');let f=0,x0=null,f0=0,idle,auto;
+ const place=()=>{const k=((Math.round(f)%24)+24)%24;sp.forEach(e=>e.style.backgroundPosition=pos(k));
+  el.querySelectorAll('button').forEach(b=>{const d=s.dots[k][b.dataset.i];b.style.left=d[0]*100+'%';b.style.top=d[1]*100+'%';b.hidden=!d[2]})};
+ const slots=()=>[...$('slots').querySelectorAll('i')].forEach((e,i)=>e.className=i<st.got.length?'on':'');
+ for(let i=0;i<s.n;i++)if(!st.got.includes(i)){const b=document.createElement('button');b.dataset.i=i;b.setAttribute('aria-label','丢失的点');b.innerHTML='<img src="art/dot.webp" alt="">';
+  b.onclick=()=>{st.got.push(i);save();b.remove();slots();beep(700+st.got.length*120,1000+st.got.length*120);st.got.length===s.n?win():tell(`找到 ${st.got.length} 点！还有 ${s.n-st.got.length} 点，再转一转。`)};el.append(b)}
+ const nudge=()=>{clearTimeout(idle);idle=setTimeout(()=>tell('有些点躲在后面。转到背面看一看！'),12000)};
+ const win=()=>{clearTimeout(idle);const bad=el.querySelector('.bad');if(bad)requestAnimationFrame(()=>bad.style.opacity=step()[4]);tell(`“${c.c}”和${s.about}有关，所以是${s.r}，${s.rule}。跟我说一遍！`,true);speak(`${c.c}，${full()}`);
+  foot(['说完了，去写字',()=>{st.v='write';draw()}]);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)auto=setInterval(()=>{if(x0===null){f++;place()}},110)};
+ el.onpointerdown=e=>{x0=e.clientX;f0=f;if(!e.target.closest('button'))el.setPointerCapture(e.pointerId);nudge()};
+ el.onpointermove=e=>{if(x0===null)return;f=f0-(e.clientX-x0)/(el.clientWidth/20);place()};
+ el.onpointerup=el.onpointercancel=()=>{x0=null};
+ el.onkeydown=e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(d){f=Math.round(f)+d;place();e.preventDefault()}};
+ stopTurn=()=>{clearTimeout(idle);clearInterval(auto)};
+ slots();place();nudge();if(st.got.length===s.n)win()}
+
+// 相机：先试实时画面；不允许时改用手机自带相机拍一张
+let stream=null,mode='',raf=0,blocked=false;const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+async function openCam(m){mode=m;show($('cam'),true);$('cam').className=m;live(false);$('camtip').textContent='正在打开相机…';
+ if(!blocked)try{const t=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:1280}}});
+   if($('cam').hidden||mode!==m){t.getTracks().forEach(x=>x.stop());return}
+   stream=t;$('vid').srcObject=t;await $('vid').play().catch(()=>{});live(true);
+   $('camtip').textContent=m==='scan'?'把偏旁卡上的方块码放进黄框':'把字放进红色田字格，只拍纸，不拍人';if(m==='scan')scan();return}catch(e){if(stream)closeCam();if(mode!==m)return;show($('cam'),true);blocked=true}
+ live(false);$('camtip').textContent=m==='scan'?'这里不能直接用实时画面。请打开手机相机，对着偏旁卡上的方块码拍一张。':'请打开手机相机，对着你写的字拍一张。只拍纸，不拍人。'}
+function live(v){show($('eye'),v);show($('shoot'),v&&mode==='photo');show($('alt'),!v)}
+function closeCam(){cancelAnimationFrame(raf);clearTimeout(raf);stream?.getTracks().forEach(t=>t.stop());stream=null;$('vid').srcObject=null;show($('cam'),false)}
+function grab(src,w,h,size,square){let sx=0,sy=0,sw=w,sh=h;if(square){sw=sh=Math.min(w,h);sx=(w-sw)/2;sy=(h-sh)/2}const k=Math.min(1,size/Math.max(sw,sh));cv.width=Math.round(sw*k);cv.height=Math.round(sh*k);cx.drawImage(src,sx,sy,sw,sh,0,0,cv.width,cv.height)}
+function read(){const d=cx.getImageData(0,0,cv.width,cv.height),r=window.jsQR&&jsQR(d.data,d.width,d.height,{inversionAttempts:'dontInvert'});if(!r)return null;return/^PPZT-(water|ice|bless|cloth)$/.exec(r.data)?.[1]||'other'}
+function scan(){if(!stream)return;const v=$('vid');if(v.videoWidth){grab(v,v.videoWidth,v.videoHeight,560,true);const s=read();if(s==='other')$('camtip').textContent='这不是偏旁卡，再找找。';else if(s){closeCam();return scanned(s)}}raf=setTimeout(scan,140)}
+function shot(){photos[cur().c]=cv.toDataURL('image/jpeg',.85);beep(900,600);closeCam();st.v='check';draw()}
+$('shoot').onclick=()=>{const v=$('vid');if(!v.videoWidth)return;const n=Math.min(v.videoWidth,v.videoHeight)*.82;cv.width=cv.height=640;cx.drawImage(v,(v.videoWidth-n)/2,(v.videoHeight-n)/2,n,n,0,0,640,640);shot()};
+$('pic').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image();im.onload=()=>{
+  if(mode==='photo'){grab(im,im.naturalWidth,im.naturalHeight,640,true);shot()}
+  else{let s=null;for(const z of[900,500,1400]){grab(im,im.naturalWidth,im.naturalHeight,z,false);s=read();if(s)break}
+   if(s&&s!=='other'){closeCam();scanned(s)}else $('camtip').textContent=s?'这不是偏旁卡，再找找。':'没有看清方块码。靠近一点，再拍一张。'}
+  URL.revokeObjectURL(im.src)};im.onerror=()=>$('camtip').textContent='这张照片打不开，再拍一张。';im.src=URL.createObjectURL(f)};
+$('camx').onclick=closeCam;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)closeCam()});
+
+$('start').onclick=()=>{beep(523,784);start($('gB').checked?'B':'A')};
+document.querySelectorAll('[name=g]').forEach(e=>e.onchange=()=>{st.g=e.value;save();chapters()});
+$('box').onclick=()=>{if(st.v==='talk'){st.p++;route()}};$('skip').onclick=skip;$('home2').onclick=()=>$('quit').onclick();
+const vb=()=>{$('voice').textContent='朗读：'+(voice?'开':'关');$('voice').setAttribute('aria-pressed',voice)};show($('voice'),canSay);vb();
+$('voice').onclick=()=>{voice=!voice;keep('ppztk-voice',voice?1:0);vb();voice?talk():speechSynthesis.cancel()};
+$('quit').onclick=()=>{if(canSay)speechSynthesis.cancel();st={v:'home',g:st.g};draw()};
+const boot=d=>{let s=d&&d.v?d:null;if(!s)try{s=JSON.parse(sessionStorage.getItem('ppztk2'))}catch(e){}
+ if(s&&(s.v==='home'||(V[s.v]&&(s.k!=null?STORY[s.g]?.ch[s.k]?.steps[s.p]&&s.lv:Array.isArray(s.q)))))st=s;draw()};
+boot();
+}
+</script>
+</body>
+</html>
